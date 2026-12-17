@@ -1,0 +1,17 @@
+.DS_Store
+.build/
+build/
+release/
+*.app/
+*.dmg
+*.zip
+*.dat
+*.tnef
+*.eml
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+__pycache__/
+.venv/
