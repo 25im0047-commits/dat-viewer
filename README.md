@@ -1,12 +1,14 @@
-# DAT Viewer 1.0.0
+# DAT Viewer 1.0.1
 
-Apple Silicon搭載Macで、受信したwinmail.datや一般のDATファイルを確認・保存する日本語アプリです。macOS 14以降が対象です。アカウント、ネット接続、追加ランタイムは不要です。
+受信したwinmail.datや一般のDATファイルをMacで確認・保存する日本語アプリです。macOS Monterey 12.0以降を対象に、Intel MacとApple Silicon搭載Macの両方で使えるUniversal版を用意しました。アカウント、ネット接続、追加ランタイムは不要です。
 
 ## ダウンロード
 
-**[DAT Viewer 1.0.0 をダウンロード（DMG・Apple Silicon）](https://github.com/25im0047-commits/dat-viewer/releases/download/v1.0.0/DAT-Viewer-1.0.0-arm64.dmg)**
+**[DAT Viewer 1.0.1 をダウンロード（DMG・Intel / Apple Silicon）](https://github.com/25im0047-commits/dat-viewer/releases/download/v1.0.1/DAT-Viewer-1.0.1-universal.dmg)**
 
 [リリース一覧](https://github.com/25im0047-commits/dat-viewer/releases)の「Assets」からも入手できます。インストールには拡張子が `.dmg` のファイルを選んでください。
+
+**macOS 12.7.6をお使いの方へ**　1.0.1を選んでください。旧版1.0.0はmacOS 14以降のApple Silicon専用です。1.0.1は両CPU向けの最低OSを12.0に設定し、現行の検証機で動作を確認しました。12.7.6実機での起動は未検証です。[検証の詳細](TEST_RESULTS.md)
 
 > このバージョンはアドホック署名で、Appleの公証を受けていません。ダウンロードしたアプリはmacOSが起動を制限する場合があります。セキュリティ設定を無効にせず、必要に応じて下の手順でソースからビルドしてください。
 
@@ -53,12 +55,14 @@ TNEFの全仕様には対応していません。圧縮RTFだけの本文、入�
 
 ## ビルドとテスト
 
-ソースZIPを展開してApple SiliconのMacで実行します。Command Line ToolsとSwift 6.1相当を使用します。テストにはPython 3も必要です。
+ソースZIPを展開してMacで実行します。ビルド環境にはCommand Line ToolsとSwift 6.1相当、両CPUのターゲットを含むSDKが必要です。対象OSのMac自体に開発環境は不要です。テストにはPython 3も必要です。
 
 ```sh
 ./build.sh ./release --dmg
 ./test.sh
 ```
+
+build.shは両CPU用にコンパイルし、lipoで結合してから署名します。Tests/check-bundle.shがInfo.plistと両方の実行コードの最低OSを検査します。test.shは標準で開発機のCPU向けに実行します。Rosettaが利用可能なApple Silicon搭載Macでは `DAT_ARCH=x86_64 ./test.sh` でIntel用テストも実行できます。
 
 出力先に同名アプリがある場合は別のフォルダを指定してください。compiler.sh は旧CLTのSwiftBridging二重定義を検出した場合に限り一時オーバーレイを使います。システムのファイルは編集しません。検証機ではhdiutilに非推奨の警告が出ますが、生成・検証に成功しています。
 

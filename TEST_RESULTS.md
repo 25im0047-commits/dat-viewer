@@ -1,3 +1,20 @@
+# DAT Viewer 1.0.1 検証結果
+
+2026年12月17日。macOS Monterey 12.7.6を対象に含めたUniversal版です。検証機はApple Silicon、macOS 27.2.1、Swift 6.1.2、macOS 15.5 SDKです。**macOS 12.7.6実機とIntel Mac実機での起動は未検証です。** RosettaはCPUの互換動作を確認するために使用しました。
+
+| 確認項目 | 結果 |
+|---|---|
+| 対応OS | Info.plist の LSMinimumSystemVersion と arm64・x86_64それぞれの Mach-O の minos はすべて12.0。ビルド時に検査 |
+| コンパイル | 両CPU向けにmacOS 12.0を指定し、警告をエラー扱いした型検査に合格。ウィンドウ、詳細欄、ツールバー、プレビュー案内、値変更処理を移植 |
+| オフラインテスト | arm64で44件、Rosetta経由のx86_64で44件合格。人工TNEFの8添付の保存・ZIP照合、処理前後の原本SHA-256一致を含む |
+| 起動確認 | 現行の検証機で通常起動とx86_64指定起動を確認。両方で人工winmail.datの8件とPDF本文を表示 |
+| 詳細・検索 | PDFのHEXと検索位置0x00000001を確認。Intel用の実行コードでファイル名の日本語絞り込みとShift JIS本文を表示 |
+| 配布物 | DMGのチェックサム、読み取り専用マウント後のアプリ一致、両アーキテクチャのアドホック署名と最低OSを確認。Developer ID署名・公証なし |
+
+新しいテスト記録は [Tests/monterey.log](Tests/monterey.log) に収録しています。以下は旧版で確認した機能と当時の試験範囲です。
+
+---
+
 # DAT Viewer 1.0.0 検証結果
 
 2026年12月17日。Apple Silicon実機、macOS 27.2.1（26B131）、Swift 6.1.2、macOS 15.5 SDK、arm64 macOS 14.0ターゲット。利用者のメールは使っていません。

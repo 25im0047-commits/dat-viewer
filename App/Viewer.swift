@@ -14,9 +14,7 @@ final class AppDelegate:NSObject, NSApplicationDelegate {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var library = Library.shared
     var body:some Scene {
-        Window("DAT Viewer",id:"viewer") { Workspace(model:library) }
-            .defaultSize(width:1100,height:700)
-            .windowResizability(.contentMinSize)
+        WindowGroup("DAT Viewer") { Workspace(model:library) }
             .commands {
                 CommandGroup(replacing:.newItem) {
                     Button("開く…") { library.choose() }.keyboardShortcut("o")
@@ -53,7 +51,7 @@ struct Workspace:View {
                 }.font(.caption).foregroundStyle(.secondary).padding(.horizontal,16).frame(height:30)
             } else { welcome }
         }
-        .frame(minWidth:820,minHeight:510)
+        .frame(minWidth:820,idealWidth:1100,minHeight:510,idealHeight:700)
         .background(Color(nsColor:.windowBackgroundColor))
         .overlay { if target { RoundedRectangle(cornerRadius:12).stroke(Color.accentColor,lineWidth:3).padding(4).allowsHitTesting(false) } }
         .onDrop(of:[UTType.fileURL],isTargeted:$target) { providers in
@@ -73,7 +71,7 @@ struct Workspace:View {
         .alert("DAT Viewer",isPresented:Binding(get:{!model.error.isEmpty},set:{ if !$0 { model.error = "" } })) {
             Button("閉じる",role:.cancel) { model.error = "" }
         } message:{ Text(verbatim:model.error) }
-        .onChange(of:model.filter) { _,_ in
+        .onChange(of:model.filter) { _ in
             let ids = Set(model.visible.map(\.id))
             model.selection.formIntersection(ids)
             if model.selection.isEmpty { model.selection = Set(model.visible.prefix(1).map(\.id)) }
@@ -105,8 +103,8 @@ struct Workspace:View {
         }
     }
     @ToolbarContentBuilder var controls:some ToolbarContent {
-        if let doc = model.doc {
-            ToolbarItemGroup {
+        ToolbarItemGroup {
+            if let doc = model.doc {
                 Button { model.choose() } label:{ Label("開く",systemImage:"folder") }.help("ファイルを開く（⌘O）")
                 Button { model.save(model.chosen) } label:{ Label("保存",systemImage:"square.and.arrow.down") }.help("選択項目を保存（⌘S）").disabled(model.chosen.isEmpty || model.saving)
                 Button("すべて保存") { model.save(doc.items) }.disabled(doc.items.isEmpty || model.saving)
@@ -115,14 +113,18 @@ struct Workspace:View {
                     Button("選択項目をZIPで保存…") { model.save(model.chosen,zip:true) }.disabled(model.chosen.isEmpty)
                 } label:{ Label("ZIP",systemImage:"archivebox") }.disabled(doc.items.isEmpty || model.saving).help("ZIPで保存")
             }
-            ToolbarItem {
+        }
+        ToolbarItem {
+            if model.doc != nil {
                 HStack(spacing:4) {
                     Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
                     TextField("名前・形式を検索",text:$model.filter).textFieldStyle(.plain).focused($focus)
                     if !model.filter.isEmpty { Button { model.filter = "" } label:{ Image(systemName:"xmark.circle.fill") }.buttonStyle(.plain) }
                 }.padding(.horizontal,9).frame(width:166,height:26).background(.quaternary,in:Capsule())
             }
-            ToolbarItem {
+        }
+        ToolbarItem {
+            if model.doc != nil {
                 Button { model.inspector.toggle() } label:{ Label("詳細情報",systemImage:model.inspector ? "info.circle.fill":"info.circle") }
                     .help("詳細情報と内部検索（⌘I）").keyboardShortcut("i")
             }
@@ -163,7 +165,7 @@ struct Workspace:View {
                     HStack {
                         Image(systemName:"envelope.open").foregroundStyle(Color.accentColor)
                         VStack(alignment:.leading,spacing:4) {
-                            Text(verbatim:doc.subject.isEmpty ? "メール情報":doc.subject).lineLimit(1).fontWeight(.medium)
+                            Text(verbatim:doc.subject.isEmpty ? "メール情報":doc.subject).fontWeight(.medium).lineLimit(1)
                             if !doc.sender.isEmpty { Text(verbatim:doc.sender).lineLimit(1).font(.caption).foregroundStyle(.secondary) }
                         }
                         Spacer(); Image(systemName:"chevron.right").foregroundStyle(.secondary)
@@ -197,7 +199,7 @@ struct Workspace:View {
             if model.inspector { Inspector(doc:doc,item:item).id(item.id) }
             else if model.chosen.isEmpty {
                 if doc.original.type.mode == .mail && doc.items.isEmpty { MailInfo(doc:doc) }
-                else { ContentUnavailableView("項目を選択してください",systemImage:"doc.text.magnifyingglass") }
+                else { PreviewNotice(title:"項目を選択してください",symbol:"doc.text.magnifyingglass") }
             } else {
                 if item.risky { Label("注意が必要なファイルです。安全を確認してから保存してください。",systemImage:"exclamationmark.triangle.fill").foregroundStyle(.orange).font(.callout).padding(10) }
                 FilePreview(item:item).id(item.id)

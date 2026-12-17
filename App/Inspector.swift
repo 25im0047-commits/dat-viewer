@@ -19,17 +19,16 @@ struct Inspector:View {
             }
             ScrollView {
                 VStack(alignment:.leading,spacing:6) {
-                    Grid(alignment:.leading,horizontalSpacing:12,verticalSpacing:6) {
-                        field("形式",entry.type.label)
-                        field("MIME",entry.type.mime)
-                        field("サイズ","\(entry.bytes.count.formatted()) バイト")
-                        field("文字コード",entry.type.charset ?? "判定なし")
-                        field("先頭16バイト",entry.signature.isEmpty ? "—":entry.signature)
-                        field("解析",doc.report)
-                        if !doc.issues.isEmpty { field("注意",doc.issues.joined(separator:"\n")) }
-                        if let warning = entry.type.warning { field("注意",warning) }
-                    }.textSelection(.enabled).font(.callout)
-                }.frame(maxWidth:.infinity,alignment:.leading)
+                    field("形式",entry.type.label)
+                    field("MIME",entry.type.mime)
+                    field("サイズ","\(entry.bytes.count.formatted()) バイト")
+                    field("文字コード",entry.type.charset ?? "判定なし")
+                    field("先頭16バイト",entry.signature.isEmpty ? "—":entry.signature)
+                    field("解析",doc.report)
+                    if !doc.issues.isEmpty { field("注意",doc.issues.joined(separator:"\n")) }
+                    if let warning = entry.type.warning { field("注意",warning) }
+                }.textSelection(.enabled).font(.callout)
+                .frame(maxWidth:.infinity,alignment:.leading)
             }.frame(maxHeight:192)
             Divider()
             HStack {
@@ -62,13 +61,16 @@ struct Inspector:View {
                         } else { Text("読み込みに失敗しました。") }
                     }.font(.system(size:11,design:.monospaced)).textSelection(.enabled)
                 }.frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)
-                .onChange(of:hit) { _,v in if let v { reader.scrollTo(v%1024/8,anchor:.center) } }
-                .onChange(of:page) { _,_ in reader.scrollTo((hit ?? 0)/1024 == page ? (hit ?? 0)%1024/8:0,anchor:.top) }
+                .onChange(of:hit) { v in if let v { reader.scrollTo(v%1024/8,anchor:.center) } }
+                .onChange(of:page) { _ in reader.scrollTo((hit ?? 0)/1024 == page ? (hit ?? 0)%1024/8:0,anchor:.top) }
             }
-        }.padding(14).onChange(of:original){ reset(); page = 0 }.onChange(of:query){ reset() }.onDisappear{ search?.cancel() }
+        }.padding(14).onChange(of:original){ _ in reset(); page = 0 }.onChange(of:query){ _ in reset() }.onDisappear{ search?.cancel() }
     }
     func field(_ title:String,_ value:String)->some View {
-        GridRow { Text(title).foregroundStyle(.secondary); Text(verbatim:value) }
+        HStack(alignment:.firstTextBaseline,spacing:12) {
+            Text(title).foregroundStyle(.secondary).frame(width:86,alignment:.leading)
+            Text(verbatim:value).fixedSize(horizontal:false,vertical:true)
+        }
     }
     func reset() { search?.cancel(); hit = nil; info = "" }
     func find() {

@@ -1,7 +1,12 @@
 #!/bin/bash
 set -eu
 # Isolate stale duplicate CLT module maps without modifying the toolchain.
-flags=(-target arm64-apple-macos14.0 -swift-version 5)
+arch="${DAT_ARCH:-$(uname -m)}"
+case "$arch" in
+    arm64|x86_64) ;;
+    *) echo "Unsupported architecture: $arch" >&2; exit 1 ;;
+esac
+flags=(-target "$arch-apple-macos12.0" -swift-version 5)
 inc="$(xcode-select -p)/usr/include/swift"
 if grep -qs 'module SwiftBridging ' "$inc/module.modulemap" && grep -qs 'module SwiftBridging ' "$inc/bridging.modulemap"; then
     tmp="$(mktemp -d)"

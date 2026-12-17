@@ -1,0 +1,92 @@
+=== arm64 (deployment target macOS 12.0) ===
+PASS TNEF metadata / count
+PASS MAPI Unicode / CP932 / traversal
+PASS warnings
+PASS payload 0
+PASS payload 1
+PASS payload 2
+PASS payload 3
+PASS payload 4
+PASS payload 5
+PASS payload 6
+PASS payload 7
+PASS exclusive + symlink
+PASS PDFKit and ImageIO
+PASS single save
+PASS selection save
+PASS promise collision
+PASS ZIP directory
+PASS no attachments
+PASS 破損
+PASS 不正長
+PASS badprops
+PASS badcheck
+PASS empty
+PASS 8 GiB + 3
+PASS search across chunks
+PASS 不明
+PASS 危険
+PASS pptx
+PASS zip
+PASS CSV
+PASS XML
+PASS JSON
+PASS 図面
+PASS 画像
+PASS xlsx
+PASS docx
+PASS DOCX bounded text
+PASS ZIP expansion guard
+PASS mutation and cleanup
+winmail.dat: OK
+PASS independent ZIP verification
+PASS NSItemProvider → TNEF
+PASS NSFilePromiseProvider delegate, exact output and collision
+PASS temporary budget
+PASS temporary lease and cleanup
+=== x86_64 (deployment target macOS 12.0) ===
+PASS TNEF metadata / count
+PASS MAPI Unicode / CP932 / traversal
+PASS warnings
+PASS payload 0
+PASS payload 1
+PASS payload 2
+PASS payload 3
+PASS payload 4
+PASS payload 5
+PASS payload 6
+PASS payload 7
+PASS exclusive + symlink
+PASS PDFKit and ImageIO
+PASS single save
+PASS selection save
+PASS promise collision
+PASS ZIP directory
+PASS no attachments
+PASS 破損
+PASS 不正長
+PASS badprops
+PASS badcheck
+PASS empty
+PASS 8 GiB + 3
+PASS search across chunks
+PASS 画像
+PASS docx
+PASS 危険
+PASS pptx
+PASS 不明
+PASS XML
+PASS zip
+PASS xlsx
+PASS 図面
+PASS JSON
+PASS CSV
+PASS DOCX bounded text
+PASS ZIP expansion guard
+PASS mutation and cleanup
+winmail.dat: OK
+PASS independent ZIP verification
+PASS NSItemProvider → TNEF
+PASS NSFilePromiseProvider delegate, exact output and collision
+PASS temporary budget
+PASS temporary lease and cleanup

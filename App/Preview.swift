@@ -42,6 +42,22 @@ private struct Movie:NSViewRepresentable {
     func updateNSView(_ view:AVPlayerView,context:Context) {}
     static func dismantleNSView(_ view:AVPlayerView,coordinator:()) { view.player?.pause(); view.player = nil }
 }
+struct PreviewNotice:View {
+    let title:String
+    let symbol:String
+    var detail:String?
+    var body:some View {
+        VStack(spacing:10) {
+            Image(systemName:symbol).font(.system(size:36)).foregroundStyle(.secondary)
+            Text(title).font(.headline)
+            if let detail { Text(verbatim:detail).foregroundStyle(.secondary) }
+        }
+        .multilineTextAlignment(.center)
+        .padding(20)
+        .frame(maxWidth:.infinity,maxHeight:.infinity)
+    }
+}
+
 struct FilePreview:View {
     let item:Item
     @State private var showLayout = false
@@ -76,7 +92,7 @@ struct FilePreview:View {
     }
     private var standard:some View {
         Group {
-            if let issue { ContentUnavailableView("プレビューできません",systemImage:"doc.questionmark",description:Text(issue)) }
+            if let issue { PreviewNotice(title:"プレビューできません",symbol:"doc.questionmark",detail:issue) }
             else if let picture {
                 Image(decorative:picture,scale:1).resizable().scaledToFit().padding(16)
             } else if let document { Pages(document:document) }
